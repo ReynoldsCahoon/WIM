@@ -26,7 +26,6 @@ setfenv(1, WIM);
 local Module = CreateModule("Negotiate", true);
 
 local maxVersion = version;
-local alreadyAlerted = false;
 
 db_defaults.rememberWho = false;
 local WHO_LIST = {};
@@ -220,11 +219,6 @@ function Module:VersionCheck(versionData)
     local v, isBeta = string.match(versionData, "^(.+):(%d)");
     local diff = CompareVersion(v);
     if(diff > 0) then
-        if(not alreadyAlerted and tonumber(isBeta) == 0) then
-            -- there is a newer version
-            alreadyAlerted = true;
-            DisplayTutorial(L["WIM Update Available!"], _G.format(L["There is a newer version of WIM available for download. You can download it at %s."], "|cff69ccf0WIMAddon.com|r"))
-        end
         return 1;
     elseif(diff < 0) then
         return -1;
