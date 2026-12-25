@@ -21,6 +21,7 @@ Copy the `WIM` folder into `Interface/AddOns` in your Hour of Twilight folder. T
 - If you turn on channel windows in WIM (off by default), world chat relayed from Discord shows the Discord icon.
 - WIM starts up once, even if `VARIABLES_LOADED` fires again.
 - WIM loads on the native client, which has no `realmListbn` CVar.
+- Items, quests, achievements and talent builds can be linked into the WIM message box you are typing in.
 - The minimap button waits for the minimap layout at login and sits above minimap art.
 
 Edits in the code are marked `-- HoT:`.

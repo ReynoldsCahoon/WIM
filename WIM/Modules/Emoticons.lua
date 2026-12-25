@@ -107,7 +107,7 @@ local function filterEmoticons(theMsg, smf)
         
     -- put all the links back into the string...
     for i=1, #LinkRepository do
-        theMsg = string.gsub(theMsg, "\001\004"..i.."", LinkRepository[i]);
+        theMsg = string.gsub(theMsg, "\001\004"..i.."", (string.gsub(LinkRepository[i], "%%", "%%%%"))); -- HoT: talent build names can contain %
     end
     
     -- clear table to be recycled by next process

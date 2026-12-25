@@ -62,6 +62,58 @@ hooksecurefunc("ChatEdit_HandleChatType", function(editBox)
         hookChatFrameEditBox(editBox);
     end);
 
+-- HoT: links only go to an active default chat box, so a focused WIM message box has to take them itself.
+-- This must replace the function, not post-hook it: callers act on its return value.
+local ChatEdit_InsertLink_orig = ChatEdit_InsertLink;
+function ChatEdit_InsertLink(text)
+    if(text and WIM.EditBoxInFocus and not ChatEdit_GetActiveWindow()) then
+        WIM.EditBoxInFocus:Insert(" "..text);
+        return true;
+    end
+    return ChatEdit_InsertLink_orig(text);
+end
+
+-- HoT: the quest log and achievement list only link when a default chat box is active; otherwise they toggle
+-- tracking. Their click handlers can't be replaced without tainting the tracker, so link on mouse up instead:
+-- a button that is no longer pushed when OnMouseUp returns doesn't fire OnClick.
+local function hookLinkButtons(scrollFrame, getLink)
+    for _, button in ipairs(scrollFrame and scrollFrame.buttons or {}) do
+        button:HookScript("OnMouseUp", function(self)
+            if(WIM.EditBoxInFocus and not ChatEdit_GetActiveWindow() and IsModifiedClick("CHATLINK")
+                    and self:GetButtonState() == "PUSHED" and self:IsMouseOver()) then
+                local link = getLink(self);
+                if(link) then
+                    ChatEdit_InsertLink(link);
+                    self:SetButtonState("NORMAL");
+                end
+            end
+        end);
+    end
+end
+
+hookLinkButtons(QuestLogScrollFrame, function(button)
+    return not button.isHeader and GetQuestLink(button:GetID());
+end);
+
+local function hookAchievementButtons()
+    hookLinkButtons(AchievementFrameAchievementsContainer, function(button)
+        return button.id and GetAchievementLink(button.id);
+    end);
+end
+
+if(IsAddOnLoaded("Blizzard_AchievementUI")) then
+    hookAchievementButtons();
+else
+    local loader = CreateFrame("Frame");
+    loader:RegisterEvent("ADDON_LOADED");
+    loader:SetScript("OnEvent", function(self, event, addon)
+        if(addon == "Blizzard_AchievementUI") then
+            self:UnregisterEvent("ADDON_LOADED");
+            hookAchievementButtons();
+        end
+    end);
+end
+
    
 function WIM.getVisibleChatFrameEditBox()
     for eb in pairs(Hooked_ChatFrameEditBoxes) do
